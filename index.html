@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Public Chat Room</title>
+  <style>
+    /* Base Reset & Beautiful Smooth Scroll */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Deep Neon/Midnight Gradient Background */
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+
+    /* Glassmorphic Futuristic Header */
+    header {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #38bdf8;
+      padding: 20px;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      text-transform: uppercase;
+    }
+
+    /* Main Messages Dynamic Stream Window */
+    #chat-window {
+      flex: 1;
+      padding: 25px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    /* Custom Modern Scrollbar Design */
+    #chat-window::-webkit-scrollbar {
+      width: 6px;
+    }
+    #chat-window::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    #chat-window::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+    }
+
+    /* Premium Message Chat Bubbles */
+    .message {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 18px;
+      border-radius: 16px;
+      border-top-left-radius: 4px; /* Gives a stylish chat-tail accent look */
+      max-width: 65%;
+      width: fit-content;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      animation: fadeIn 0.3s ease-out;
+      transition: transform 0.2s ease;
+    }
+
+    .message:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    /* Username Display Tags */
+    .message .username {
+      font-weight: 700;
+      color: #a855f7; /* Vibrant Purple Name Signatures */
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+      text-transform: capitalize;
+    }
+
+    /* Message Inner Text Styling */
+    .message .text {
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    /* Bottom Control Panel & Floating Inputs */
+    #input-area {
+      display: flex;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Main Text Form Box */
+    #message-input {
+      flex: 1;
+      padding: 14px 20px;
+      background: rgba(30, 41, 59, 0.8);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 30px;
+      outline: none;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    /* Dynamic Glow Focus Ring on Form selection */
+    #message-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.25), inset 0 2px 4px rgba(0,0,0,0.2);
+      background: rgba(30, 41, 59, 1);
+    }
+
+    /* Sleek Glowing Send Action Control Module */
+    #send-btn {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      color: white;
+      border: none;
+      padding: 0 28px;
+      height: 48px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+    }
+
+    #send-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45);
+      filter: brightness(1.1);
+    }
+
+    #send-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Smooth CSS Message Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<header>CRAVE</header>
+
+<div id="chat-window">
+</div>
+
+<div id="input-area">
+  <input type="text" id="message-input" placeholder="Type an encrypted message..." autocomplete="off">
+  <button id="send-btn">Send</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  // Your exact web configuration credentials verified from your setup
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-xbV_n-9o19efAY6_-JZQeh-9QVaEacA",
+    authDomain: "crave-web-juwi.firebaseapp.com",
+    projectId: "crave-web-juwi",
+    storageBucket: "crave-web-juwi.appspot.com",
+    messagingSenderId: "457514365344",
+    appId: "1:457514365344:web:83753a28026e413880f4c5",
+    measurementId: "G-SG5E1HHEHP"
+  };
+
+  // Boot-up Core Database Pipeline Connections
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const messagesCollection = collection(db, "messages");
+
+  // Identity verification prompt layer
+  let username = prompt("Welcome to the network! Please enter your name to begin:") || "Anonymous";
+
+  const chatWindow = document.getElementById("chat-window");
+  const messageInput = document.getElementById("message-input");
+  const sendBtn = document.getElementById("send-btn");
+
+  // Open Real-time Data Sync Feed Stream Sorted Chonologically
+  const q = query(messagesCollection, orderBy("timestamp", "asc"), limit(100));
+
+  onSnapshot(q, (snapshot) => {
+    chatWindow.innerHTML = ""; // Hard wipe to avoid duplication stacking
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+      if(data.message) {
+        renderMessage(data.username, data.message);
+      }
+    });
+    chatWindow.scrollTop = chatWindow.scrollHeight; // Anchor focus smoothly to freshest texts
+  });
+
+  // Instant input-flush write sequences to the cloud database
+  async function sendMessage() {
+    const text = messageInput.value.trim();
+    if (!text) return;
+
+    // Instantly clear the field interface for seamless user typing
+    messageInput.value = "";
+
+    try {
+      await addDoc(messagesCollection, {
+        username: username,
+        message: text,
+        timestamp: serverTimestamp()
+      });
+    } catch (error) {
+      console.error("Database save exception: ", error);
+      alert("Message transmission failure. Reference your system console metrics.");
+    }
+  }
+
+  // Structural UI Node Assembly Injector
+  function renderMessage(user, msg) {
+    const msgDiv = document.createElement("div");
+    msgDiv.classList.add("message");
+    msgDiv.innerHTML = `<div class="username">${user}</div><div class="text">${msg}</div>`;
+    chatWindow.appendChild(msgDiv);
+  }
+
+  // UI Event Trigger Matrix mappings
+  sendBtn.addEventListener("click", sendMessage);
+  messageInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") sendMessage();
+  });
+</script>
+</body>
+</html>
